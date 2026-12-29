@@ -27,7 +27,7 @@
     color: #f4d9c4; font-size: 12px; line-height: 1.7;
     backdrop-filter: blur(10px);
     display: none; user-select: none;
-    pointer-events: auto;
+    pointer-events: none;
   }
   #hud.show { display: block; }
   #hud b { color: #ff9d52; font-weight: 600; }
@@ -45,7 +45,7 @@
 <div id="hud">
   <div>龙眼动态壁纸 · <b id="h-state">睁眼</b></div>
   <div>下次眨眼 <b id="h-next">--</b>s · 鼠标活跃 <b id="h-act">0%</b></div>
-  <div>连眨 19% · 长凝视 11% · 空格眨眼 · H 隐藏 · F 全屏</div>
+  <div>连眨 19% · 长凝视 11%</div>
   <button id="h-blink">立即眨眼</button>
 </div>
 
@@ -426,15 +426,6 @@
   const hState = document.getElementById('h-state');
   const hNext = document.getElementById('h-next');
   const hAct = document.getElementById('h-act');
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') { e.preventDefault(); startBlink(performance.now(), false); }
-    else if (e.key === 'h' || e.key === 'H') { B.hud = !B.hud; hudEl.classList.toggle('show', B.hud); }
-    else if (e.key === 'f' || e.key === 'F') {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
-    }
-  });
-  document.getElementById('h-blink').addEventListener('click', () => startBlink(performance.now(), false));
 
   // Debug hook for deterministic frame capture / verification
   window.__dragonEye = {
