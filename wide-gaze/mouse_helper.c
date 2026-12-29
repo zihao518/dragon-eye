@@ -41,14 +41,19 @@ int WINAPI WinMain(HINSTANCE h, HINSTANCE p, LPSTR cmd, int show) {
         char buf[1024]; recv(c, buf, sizeof(buf) - 1, 0);
         POINT pt; GetCursorPos(&pt);
         int w = GetSystemMetrics(SM_CXSCREEN), ht = GetSystemMetrics(SM_CYSCREEN);
-        char body[128];
-        int blen = snprintf(body, sizeof(body), "{\"x\":%.4f,\"y\":%.4f}",
-                            w ? (double)pt.x / w : 0.5, ht ? (double)pt.y / ht : 0.5);
+        char body[160];
+        int jsonp = strstr(buf, "/mouse.js") != NULL;
+        int blen = jsonp
+            ? snprintf(body, sizeof(body), "__dragonMouse({\"x\":%.4f,\"y\":%.4f})",
+                       w ? (double)pt.x / w : 0.5, ht ? (double)pt.y / ht : 0.5)
+            : snprintf(body, sizeof(body), "{\"x\":%.4f,\"y\":%.4f}",
+                       w ? (double)pt.x / w : 0.5, ht ? (double)pt.y / ht : 0.5);
         char resp[512];
         int rlen = snprintf(resp, sizeof(resp),
-            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+            "HTTP/1.1 200 OK\r\nContent-Type: %s\r\n"
             "Access-Control-Allow-Origin: *\r\nCache-Control: no-store\r\n"
-            "Content-Length: %d\r\nConnection: close\r\n\r\n%s", blen, body);
+            "Content-Length: %d\r\nConnection: close\r\n\r\n%s",
+            jsonp ? "application/javascript" : "application/json", blen, body);
         send(c, resp, rlen, 0);
         closesocket(c);
     }
