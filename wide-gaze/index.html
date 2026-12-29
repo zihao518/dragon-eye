@@ -418,13 +418,15 @@
 
   // External mouse helper (Lively mouse input OFF, so desktop rename keeps focus):
   // polls mouse_helper.py on localhost; falls back silently if helper not running.
-  setInterval(async () => {
-    try {
-      const r = await fetch('http://127.0.0.1:8765/mouse', { cache: 'no-store' });
-      const m = await r.json();
-      B.tx = m.x * 2 - 1; B.ty = m.y * 2 - 1;
-      B.activity = Math.min(1, B.activity + 0.02);
-    } catch (e) { /* helper not running */ }
+  window.__dragonMouse = (m) => {
+    B.tx = m.x * 2 - 1; B.ty = m.y * 2 - 1;
+    B.activity = Math.min(1, B.activity + 0.02);
+  };
+  setInterval(() => {
+    const sc = document.createElement('script');
+    sc.src = 'http://127.0.0.1:8765/mouse.js?t=' + Date.now();
+    sc.onload = sc.onerror = () => sc.remove();
+    document.head.appendChild(sc);
   }, 50);
 
   // Pointer leaving the window / focus loss: ease smoothly back to center
