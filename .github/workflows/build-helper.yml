@@ -1,0 +1,19 @@
+name: build-helper
+on:
+  workflow_dispatch:
+  push:
+    paths: ["wide-gaze/mouse_helper.c"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build exe
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cl /O2 /MT /Fe:mouse_helper.exe wide-gaze\mouse_helper.c ws2_32.lib user32.lib advapi32.lib /link /SUBSYSTEM:WINDOWS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse_helper
+          path: mouse_helper.exe
